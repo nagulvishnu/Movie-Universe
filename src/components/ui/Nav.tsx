@@ -15,7 +15,7 @@ const LINKS = [
   { href: "/movies", label: "Movies" },
   { href: "/genres", label: "Genres" },
   { href: "/collections", label: "Collections" },
-  { href: "/continue", label: "Continue Watching" },
+  { href: "/continue", label: "My List" },
   { href: "/about", label: "About" },
 ];
 
@@ -146,29 +146,24 @@ export default function Nav({ index }: { index: IndexItem[] }) {
 
   return (
     <header
-      className={`intro-gated fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${scrolled || open ? "bg-[#02030a]/70 backdrop-blur-xl" : "bg-gradient-to-b from-[#02030a]/80 to-transparent"}`}
+      className={`intro-gated cinema-header ${scrolled || open ? "is-scrolled" : ""}`}
       data-hidden={gated}
     >
-      <nav aria-label="Primary" className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-3 md:px-8">
-        <Link href="/" onClick={() => sfx("click")} className="group flex items-center gap-3" aria-label="Movie Universe home">
-          <span className="relative grid h-9 w-9 place-items-center rounded-full border border-[#f5c46b]/60 bg-black/40">
-            <Orbit size={18} className="text-[#f5c46b] transition-transform duration-700 group-hover:rotate-180" />
-            <span className="absolute inset-0 rounded-full shadow-[0_0_18px_rgba(245,196,107,0.45)]" />
-          </span>
-          <span className="display text-sm font-extrabold leading-none tracking-[0.22em]">
-            Movie<span className="text-[#f5c46b]"> Universe</span>
-          </span>
+      <nav aria-label="Primary" className="page-shell primary-nav">
+        <Link href="/" onClick={() => sfx("click")} className="brand-lockup" aria-label="Movie Universe home">
+          <span className="brand-symbol"><Orbit size={24} strokeWidth={1.5} /></span>
+          <span className="brand-name">MOVIE<span>UNIVERSE</span></span>
         </Link>
 
         <ul className="hidden items-center gap-0.5 xl:flex">
-          {LINKS.map((l) => (
+          {LINKS.filter((l) => !["/genres", "/about"].includes(l.href)).map((l) => (
             <li key={l.href}>
               <Link
                 href={l.href}
                 onPointerEnter={() => sfx("hover")}
                 onClick={() => sfx("click")}
                 aria-current={isActive(l.href) ? "page" : undefined}
-                className={`relative rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition ${isActive(l.href) ? "text-[#ffe3a6]" : "text-white/70 hover:text-white"}`}
+                className={`desktop-nav-link ${isActive(l.href) ? "is-active" : ""}`}
               >
                 {l.label}
                 {isActive(l.href) && <motion.span layoutId="nav-glow" className="absolute inset-x-3 -bottom-0.5 h-px bg-gradient-to-r from-transparent via-[#f5c46b] to-transparent" />}
@@ -178,24 +173,24 @@ export default function Nav({ index }: { index: IndexItem[] }) {
         </ul>
 
         <div className="relative flex items-center gap-1.5">
-          <button onClick={openSearch} className="glass flex items-center gap-2 rounded-full px-3.5 py-2 text-xs text-white/80 hover:text-white" aria-label="Search movies (Ctrl+K)">
+          <button onClick={openSearch} className="nav-search" aria-label="Search movies (Ctrl+K)">
             <Search size={15} />
-            <span className="hidden text-[11px] uppercase tracking-wider md:inline">Search</span>
-            <kbd className="hidden rounded border border-white/15 px-1.5 text-[10px] text-white/50 lg:inline">Ctrl K</kbd>
+            <span className="hidden md:inline">Find a film</span>
+            <kbd className="hidden lg:inline">⌘ K</kbd>
           </button>
-          <button onClick={random} className="glass grid h-9 w-9 place-items-center rounded-full text-white/80 hover:text-[#f5c46b]" aria-label="Random movie" title="Random movie">
+          <button onClick={random} className="nav-icon hidden sm:grid" aria-label="Random movie" title="Random movie">
             <Dices size={16} />
           </button>
           <button
             onClick={() => setPanel((v) => !v)}
-            className="glass grid h-9 w-9 place-items-center rounded-full text-white/80 hover:text-[#f5c46b]"
+            className="nav-icon"
             aria-label="Atmosphere settings"
             aria-expanded={panel}
             title="Sound & motion"
           >
             {prefs.soundEnabled ? <SlidersHorizontal size={16} /> : <VolumeX size={16} />}
           </button>
-          <button onClick={() => setOpen((v) => !v)} className="glass grid h-9 w-9 place-items-center rounded-full xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
+          <button onClick={() => setOpen((v) => !v)} className="nav-icon xl:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
             {open ? <X size={17} /> : <Menu size={17} />}
           </button>
           <AnimatePresence>{panel && <AtmospherePanel onClose={() => setPanel(false)} />}</AnimatePresence>

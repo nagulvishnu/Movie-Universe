@@ -25,8 +25,10 @@ function loadSettings(): { subsOn: boolean; quality: Quality } {
   try { return { subsOn: true, quality: "med", ...JSON.parse(localStorage.getItem(SKEY) || "{}") }; } catch { return { subsOn: true, quality: "med" }; }
 }
 const loadProgress = () => {
-  const v = parseFloat(localStorage.getItem(PKEY) || "0");
-  return isFinite(v) && v > 5 && v < TOTAL - 20 ? v : 0;
+  try {
+    const v = parseFloat(localStorage.getItem(PKEY) || "0");
+    return isFinite(v) && v > 5 && v < TOTAL - 20 ? v : 0;
+  } catch { return 0; }
 };
 
 class Player {
@@ -160,7 +162,7 @@ class Player {
   skip(d: number) { this.seek(clock.time + d); }
   private finish() {
     clock.playing = false;
-    universe.ended();
+    universe.ended(TOTAL);
     audio.stopAll();
     try { localStorage.removeItem(PKEY); } catch { /* */ }
     this.emit({ playing: false, ended: true, subtitle: null, saved: 0 });

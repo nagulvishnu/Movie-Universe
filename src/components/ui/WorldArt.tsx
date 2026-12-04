@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { keyArt } from "@/lib/presentation";
 import type { Movie } from "@/lib/movies";
 
 // Procedural "portal artwork" used whenever a movie manifest does not provide its own poster/backdrop.
@@ -166,11 +167,11 @@ export default function WorldArt({
   className?: string;
   priority?: boolean;
 }) {
-  const src = kind === "backdrop" ? (movie.artwork.backdrop ?? movie.artwork.poster) : (movie.artwork.poster ?? movie.artwork.thumbnail);
+  const src = (kind === "backdrop" ? (movie.artwork.backdrop ?? movie.artwork.poster) : (movie.artwork.poster ?? movie.artwork.thumbnail)) ?? keyArt(movie.id);
   return (
     <div className={`relative overflow-hidden bg-[#02030a] ${className}`}>
       {src ? (
-        <img src={src} alt={`${movie.title} artwork`} loading={priority ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={src} alt={`${movie.title} illustrative key art`} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "auto"} style={{ objectPosition: movie.id === "threejs-cinematic-film-development" ? "75% center" : "center" }} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
         <>
           <Scene theme={movie.theme} />

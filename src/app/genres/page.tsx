@@ -9,10 +9,10 @@ export default function GenresPage() {
   const movies = getMovies();
   const genres = allGenres(movies);
   return (
-    <div className="mx-auto max-w-[1500px] px-5 pb-32 pt-32 md:px-12">
-      <p className="display text-[11px] tracking-[0.4em] text-[#f5c46b]">Genres</p>
-      <h1 className="display mt-2 text-4xl font-extrabold md:text-5xl">Every signature in the universe</h1>
-      <p className="mt-3 max-w-xl text-sm text-white/55">Every genre tag found in the movie manifests, with the movies that carry it.</p>
+    <div className="page-shell catalog-page">
+      <p className="eyebrow">Genres</p>
+      <h1 className="catalog-title">Every signature in the universe</h1>
+      <p className="mt-3 max-w-xl text-sm text-white/55">From quiet moments to edge-of-your-seat adventures. Follow your curiosity.</p>
       <ul className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {genres.map((g) => {
           const list = movies.filter((m) => matchesGenreSlug(m, g.slug));

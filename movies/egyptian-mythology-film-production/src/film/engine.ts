@@ -174,7 +174,7 @@ class FilmEngine {
   }
 
   private finish() {
-    universe.ended();
+    universe.ended(TOTAL_DURATION);
     this.playing = false; this.ended = true; this.speaking = false; this.t = TOTAL_DURATION; narrator.cancel(); music.stop(); stopAmbience();
     try { localStorage.removeItem(PROGRESS_KEY); this.savedT = 0; } catch { /* ignore */ }
     this.started = false; this.emit();

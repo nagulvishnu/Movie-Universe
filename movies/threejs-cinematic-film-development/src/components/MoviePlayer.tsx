@@ -38,7 +38,7 @@ export default function MoviePlayer({ startIndex, startTime = 0, settings, onSet
       if (s.playing) universe.progress(s.global, s.total);
       const now = performance.now();
       if (now - lastSave.current > 2000 && s.playing) { lastSave.current = now; if (s.scene.overlay === 'credits' || s.scene.act > 5) clearProgress(); else saveProgress({ index: s.index, t: s.t, updated: Date.now() }); }
-    }, () => { clearProgress(); universe.ended(); window.clearTimeout(endTimer.current); endTimer.current = window.setTimeout(() => setEndUi(true), 4500); });
+    }, () => { clearProgress(); universe.ended(TOTAL_DURATION); window.clearTimeout(endTimer.current); endTimer.current = window.setTimeout(() => setEndUi(true), 4500); });
     dirRef.current = d;
     (window as unknown as { __director?: Director; __scenes?: { id: string; dur: number }[] }).__director = d;
     (window as unknown as { __scenes?: { id: string; dur: number }[] }).__scenes = SCENES.map((s) => ({ id: s.id, dur: s.dur }));

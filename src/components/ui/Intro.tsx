@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { introStore, prefsStore, setIntroState, setPrefs, useIntroState, useReducedMotionPref } from "@/lib/storage";
 import { beginActivation, fastForwardActivation } from "@/components/universe/state";
@@ -15,7 +15,7 @@ const FULL_MS = 4800;
 export default function Intro() {
   const intro = useIntroState();
   const reduced = useReducedMotionPref();
-  const [playing, setPlaying] = useState(false);
+  const playing = intro === "playing";
   const timer = useRef<number | undefined>(undefined);
 
   const finish = useCallback((fast: boolean) => {
@@ -23,7 +23,6 @@ export default function Intro() {
     if (fast) fastForwardActivation();
     setPrefs({ introSeen: true });
     setIntroState("done");
-    setPlaying(false);
   }, []);
 
   // Decide once the visitor's stored preference is available (after hydration).
@@ -37,7 +36,6 @@ export default function Intro() {
     }
     beginActivation(FULL_MS / 1000 - 0.3);
     setIntroState("playing");
-    setPlaying(true);
     sfx("portal");
     timer.current = window.setTimeout(() => finish(false), FULL_MS);
   }, [intro, reduced, finish]);

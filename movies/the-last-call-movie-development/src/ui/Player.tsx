@@ -35,7 +35,7 @@ export function Player({ startAt, prefs, setPrefs, onExit }: Props) {
     audio.setVolume(prefsRef.current.volume);
     audio.setMuted(prefsRef.current.muted);
       ctl.onEnd = () => {
-        universe.ended();
+        universe.ended(movie.duration);
         setEnded(true);
         setPlaying(false);
         savePref("progress", 0);

@@ -19,19 +19,19 @@ movies/
 2. Add `movie.json` (start from `_template/movie.json`).
 3. `node scripts/movies.mjs list` — refreshes the registry (manifests only) and prints a report.
 4. `node scripts/movies.mjs build <id>` — installs (if needed), builds and copies the output to `public/movies/<id>/`.
-5. `npm run dev` / `npm run build` — the hub reads `src/generated/movies.registry.json`.
+5. `npm run dev` / `npm run build:hub` — the hub reads `src/generated/movies.registry.json`.
 
 Commands (all sequential, one lock file, no parallel builds):
 
 | Command | What it does |
 | --- | --- |
 | `node scripts/movies.mjs list` | discovery + report. Reads `movies/*/movie.json`, stats a few files. Never recursive. |
-| `node scripts/movies.mjs build [id…] [--force] [--keep-going]` | builds movies one at a time; unchanged movies are skipped via `.movie-cache/` (see cache semantics below). |
+| `node scripts/movies.mjs build [id…] [--force] [--keep-going]` | builds movies one at a time; unchanged movies are skipped via source-content hashes in `.movie-cache/`. Use `--strict` to fail on invalid/missing movies or build failures; `--include-drafts` is local-only. |
 | `node scripts/movies.mjs clean <id>` | removes hosted output + cache of one movie. |
 | `POST /api/dev/refresh` | dev-only explicit registry refresh. |
 
 `next dev` and `next build` run discovery once at start-up (manifests only). There is **no file watcher** on movie sources.
-On Vercel, `vercel.json` runs `node scripts/movies.mjs build && next build`.
+On Vercel and locally, `npm run build` runs strict movie builds followed by the hub build.
 
 ## movie.json
 
@@ -69,16 +69,17 @@ Every build receives these environment variables: `MOVIE_ID`, `MOVIE_BASE_PATH` 
 Safety rules enforced by the CLI: output only ever goes to `public/movies/<id>/`; the id is validated; one movie builds
 at a time; a lock file prevents parallel runs; after each build `index.html` is scanned for root-absolute URLs
 (`/assets/x.js`) that would break under the sub-path and a warning is printed. A failed movie never blocks the hub — it is reported as
-“Not built yet” with the reason. Set `MOVIES_STRICT=1` to make build failures fatal.
+“Not built yet” with the reason. The standard `npm run build` uses `--strict --keep-going` so failures are fatal and every film is attempted. Direct CLI use without `--strict` can still degrade gracefully. Drafts are excluded unless `--include-drafts` is explicitly set outside production; stale draft/disabled/removed outputs are pruned.
 
-**Cache semantics** (`.movie-cache/<id>.json`): the cache fingerprint is one stat per small metadata file
-(`movie.json`, `package.json`, the lockfile) plus the build config from the manifest — deliberately not a recursive walk of every
-source file. A movie is skipped only when those files are unchanged and a cache entry exists. If you change source files without
-touching `movie.json`/`package.json`/lockfiles, either bump `build.version` in the movie's `movie.json` (the explicit rebuild marker)
-or run `node scripts/movies.mjs build <id> --force`.
+**Cache semantics** (`.movie-cache/<id>.json`): movie builds hash source, assets, configuration and lockfile
+contents. Dependency directories, generated files and the configured output directory (for non-static adapters) are excluded.
+Source-only changes invalidate output automatically; `build.version` and `--force` remain supported.
+Discovery itself stays shallow and does not hash source. Dependencies are reinstalled when package/lockfile inputs change.
+Output is copied to staging before replacing the hosted version, and exclusive lock creation prevents competing builds.
+After a crash, only remove `.movie-cache/build.lock` after confirming no build is running.
 
 The movie is loaded from `/movies/<id>/index.html` (always explicit, so relative asset URLs resolve) inside a same-origin
-iframe: `sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-modals allow-downloads"`.
+iframe: `sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-downloads"`.
 `allow-same-origin` is required so movies can use localStorage / IndexedDB; only trusted, repository-owned movies belong here.
 
 ## postMessage protocol `movie-universe/1`
@@ -93,11 +94,15 @@ hub → movie   { protocol: "movie-universe/1", type: "hello", movieId, subtitle
               { protocol: "movie-universe/1", type: "subtitles", lang: <lang|null> }
 ```
 
+Send total duration with `ended` when available; older messages without it preserve the last known duration.
+The bridge's `onHubMessage` returns an unsubscribe function. The hub does not issue seek/resume commands: web movies
+restore their own progress, while the hub resumes native video from its saved position.
+
 `progress`/`ended` are stored (localStorage) only when `movie.json` sets `progress.enabled`. `_template/movie-universe-bridge.js`
 is a ready-made helper. Movies that send nothing still play; the hub simply shows no progress.
 
 ## Vercel notes
 
 * One deployment: hub + `public/movies/*`. Hashed bundles under `/movies/<id>/assets/` are served with `immutable` caching (`next.config.ts`).
-* Install dependencies and build happen in `vercel.json`'s `buildCommand`, sequentially. Large movies lengthen the build; check Vercel's current build-time and deployment-size limits and keep media compressed.
+* Install dependencies and build happen through the root build command, sequentially. Large movies lengthen the build; check Vercel's current build-time and deployment-size limits and keep media compressed.
 * No database, no serverless functions are needed for playback (`/api/health` is the only API route besides the dev-only refresh).

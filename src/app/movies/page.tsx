@@ -21,14 +21,14 @@ export default function MoviesPage() {
   const diagnostics = getDiagnostics();
   const live = movies.filter((m) => m.status === "ready");
   return (
-    <div className="mx-auto max-w-[1500px] px-5 pb-32 pt-32 md:px-12">
-      <p className="display text-[11px] tracking-[0.4em] text-[#f5c46b]">Library</p>
-      <h1 className="display mt-2 text-4xl font-extrabold md:text-5xl">All movies</h1>
+    <div className="page-shell catalog-page">
+      <p className="eyebrow">Library</p>
+      <h1 className="catalog-title">All movies</h1>
       <p className="mt-3 max-w-2xl text-sm text-white/55">
-        The complete library as discovered at build time from <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">movies/*/movie.json</code>. Nothing here is guessed: every status below comes from the generated registry.
+        Independent stories, brought together. Explore the full collection and find a world that stays with you.
       </p>
 
-      <div className="mt-12 grid gap-x-8 gap-y-16 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <div className="film-grid mt-12">
         {movies.map((m, i) => (
           <WorldCard key={m.id} movie={m} index={i} />
         ))}

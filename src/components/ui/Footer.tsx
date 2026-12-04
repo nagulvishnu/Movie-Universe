@@ -2,36 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowUpRight, Orbit } from "lucide-react";
 
 export default function Footer() {
   const pathname = usePathname();
   if (pathname.startsWith("/watch")) return null;
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-[#02030a]/80 px-6 py-12 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="display text-lg font-extrabold tracking-[0.25em]">
-            Movie<span className="text-[#f5c46b]"> Universe</span>
-          </p>
-          <p className="mt-2 text-sm text-white/55">One portal. Infinite stories.</p>
-          <p className="mt-1 max-w-md text-xs text-white/40">Independent movie applications, hosted together and discovered automatically from the movies/ directory.</p>
+    <footer className="cinema-footer">
+      <div className="page-shell">
+        <div className="footer-main">
+          <div><Link href="/" className="brand-lockup"><span className="brand-symbol"><Orbit size={23} strokeWidth={1.5} /></span><span>MOVIE<span className="brand-second">UNIVERSE</span></span></Link><p className="footer-tagline">One portal. Infinite stories.</p><p className="footer-description">A home for independent films<br />and the worlds within them.</p></div>
+          <div className="footer-links"><div><p>Discover</p><Link href="/explore">Explore films <ArrowUpRight size={12} /></Link><Link href="/collections">Collections</Link><Link href="/genres">Browse genres</Link></div><div><p>Your universe</p><Link href="/continue">My list & history</Link><Link href="/about">About the project</Link><Link href="/movies">The full library</Link></div></div>
+          <div className="footer-message"><span className="live-dot" /> Made for the curious.<p>Step out of the ordinary.<br />Stay for the story.</p></div>
         </div>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs uppercase tracking-[0.16em] text-white/60">
-          {[
-            ["/explore", "Explore"],
-            ["/movies", "Library"],
-            ["/genres", "Genres"],
-            ["/collections", "Collections"],
-            ["/continue", "Continue"],
-            ["/about", "About"],
-          ].map(([href, label]) => (
-            <li key={href}>
-              <Link href={href} className="hover:text-[#f5c46b]">
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} Movie Universe</span><span>Independent cinema. Open possibilities.</span><span>Illustrative key art · Real-time 3D films</span></div>
       </div>
     </footer>
   );
