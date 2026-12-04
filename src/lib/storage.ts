@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { DEFAULT_PREFS, normalizePrefs, normalizeHistory, normalizeBookmarks, progressEntry, completedEntry, type Prefs, type History } from "./storage-validation";
+export type { Prefs, History, HistoryEntry } from "./storage-validation";
 
 // Tiny persistent stores backed by localStorage (no backend, no database).
 
@@ -11,7 +13,7 @@ type Store<T> = {
   server: () => T;
 };
 
-function createStore<T extends object>(key: string, initial: T, persist = true): Store<T> {
+function createStore<T extends object>(key: string, initial: T, persist = true, normalize: (value: unknown) => T = (value) => value as T): Store<T> {
   let cache: T = initial;
   let loaded = !persist;
   const listeners = new Set<() => void>();
@@ -24,7 +26,7 @@ function createStore<T extends object>(key: string, initial: T, persist = true):
       const raw = window.localStorage.getItem(key);
       if (raw) {
         const parsed = JSON.parse(raw);
-        cache = Array.isArray(initial) ? (parsed as T) : { ...initial, ...parsed };
+        cache = normalize(parsed);
       }
     } catch {
       /* corrupted or blocked storage: keep defaults */
@@ -33,7 +35,7 @@ function createStore<T extends object>(key: string, initial: T, persist = true):
 
   if (persist && typeof window !== "undefined") {
     window.addEventListener("storage", (e) => {
-      if (e.key !== key) return;
+      if (e.key !== key && e.key !== null) return;
       loaded = false;
       cache = initial;
       load();
@@ -48,7 +50,7 @@ function createStore<T extends object>(key: string, initial: T, persist = true):
     },
     set(update) {
       load();
-      cache = update(cache);
+      cache = normalize(update(cache));
       if (persist) {
         try {
           window.localStorage.setItem(key, JSON.stringify(cache));
@@ -72,37 +74,13 @@ function useStore<T>(store: Store<T>): T {
 
 // ---------- preferences ----------
 
-export type Prefs = {
-  introSeen: boolean;
-  soundEnabled: boolean;
-  volume: number;
-  reducedMotion: "system" | "on" | "off";
-  quality: "auto" | "low" | "high";
-};
-
-export const prefsStore = createStore<Prefs>("mu:prefs:v1", {
-  introSeen: false,
-  soundEnabled: false,
-  volume: 0.35,
-  reducedMotion: "system",
-  quality: "auto",
-});
+export const prefsStore = createStore<Prefs>("mu:prefs:v1", DEFAULT_PREFS, true, normalizePrefs);
 export const usePrefs = () => useStore(prefsStore);
 export const setPrefs = (patch: Partial<Prefs>) => prefsStore.set((p) => ({ ...p, ...patch }));
 
 // ---------- watch history ----------
 
-export type HistoryEntry = {
-  lastOpened: number;
-  opens: number;
-  /** Only present when the movie genuinely reported playback progress through the postMessage protocol. */
-  position?: number;
-  duration?: number;
-  completed?: boolean;
-};
-export type History = Record<string, HistoryEntry>;
-
-export const historyStore = createStore<History>("mu:history:v1", {});
+export const historyStore = createStore<History>("mu:history:v1", {}, true, normalizeHistory);
 export const useHistory = () => useStore(historyStore);
 
 export function recordOpen(id: string) {
@@ -113,18 +91,13 @@ export function recordOpen(id: string) {
 }
 
 export function recordProgress(id: string, position: number, duration: number, completed = false) {
-  if (!Number.isFinite(position) || !Number.isFinite(duration) || duration <= 0) return;
-  historyStore.set((h) => ({
-    ...h,
-    [id]: {
-      ...h[id],
-      lastOpened: h[id]?.lastOpened ?? Date.now(),
-      opens: h[id]?.opens ?? 1,
-      position,
-      duration,
-      completed: completed || position / duration > 0.98,
-    },
-  }));
+  const entry = progressEntry(historyStore.get()[id], position, duration, Date.now());
+  if (!entry) return;
+  historyStore.set((h) => ({ ...h, [id]: { ...entry, completed: completed || entry.completed } }));
+}
+
+export function recordCompleted(id: string, duration?: number) {
+  historyStore.set((h) => ({ ...h, [id]: completedEntry(h[id], duration, Date.now()) }));
 }
 
 export function removeFromHistory(id: string) {
@@ -137,7 +110,7 @@ export function removeFromHistory(id: string) {
 
 // ---------- bookmarks ----------
 
-export const bookmarkStore = createStore<{ ids: string[] }>("mu:bookmarks:v1", { ids: [] });
+export const bookmarkStore = createStore<{ ids: string[] }>("mu:bookmarks:v1", { ids: [] }, true, normalizeBookmarks);
 export const useBookmarks = () => useStore(bookmarkStore).ids;
 export const toggleBookmark = (id: string) =>
   bookmarkStore.set((b) => ({ ids: b.ids.includes(id) ? b.ids.filter((x) => x !== id) : [...b.ids, id] }));

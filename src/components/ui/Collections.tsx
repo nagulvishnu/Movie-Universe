@@ -2,35 +2,36 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Clapperboard, Compass, Drama, Heart, Landmark, Search, Skull, Sparkles, Swords, Tag, Zap, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Clapperboard, Compass, Drama, Heart, Landmark, Search, Skull, Sparkles, Swords, Tag, Zap, type LucideIcon } from "lucide-react";
 import type { Collection } from "@/lib/movies";
 import { sfx } from "@/lib/audio";
 import WorldCard from "./WorldCard";
+import WorldArt from "./WorldArt";
 
 const ICONS: Record<Collection["icon"], LucideIcon> = { Swords, Compass, Skull, Search, Zap, Heart, Drama, Landmark, Sparkles, Clapperboard, Tag };
 
 /** Compact portal tiles — one per collection that actually has movies. */
 export function CollectionTiles({ collections }: { collections: Collection[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+    <ul className="mood-grid">
       {collections.map((c, i) => {
         const Icon = ICONS[c.icon];
         return (
-          <motion.li key={c.slug} initial={{ opacity: 0, scale: 0.92 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: (i % 5) * 0.06 }}>
+          <motion.li key={c.slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: (i % 5) * 0.06 }}>
             <Link
               href={`/explore?genre=${c.slug}`}
               onPointerEnter={() => sfx("hover")}
               onClick={() => sfx("click")}
-              className="group relative block aspect-[4/3] overflow-hidden rounded-3xl border border-white/10 p-5 transition duration-500 hover:-translate-y-1.5 hover:border-white/40"
+              className="mood-card group"
               style={{ background: `radial-gradient(circle at 80% 10%, ${c.from}aa, transparent 55%), linear-gradient(160deg, ${c.to}, #02030a)` }}
             >
-              <Icon size={64} className="absolute -right-3 -top-3 opacity-20 transition duration-700 group-hover:rotate-12 group-hover:scale-125" style={{ color: c.from }} />
-              <div className="relative flex h-full flex-col justify-end">
-                <p className="display text-base font-extrabold md:text-lg">{c.label}</p>
-                <p className="mt-1 hidden text-xs text-white/65 md:block">{c.blurb}</p>
-                <p className="mt-2 text-[11px] uppercase tracking-widest text-white/60">
-                  {c.movies.length} {c.movies.length === 1 ? "movie" : "movies"}
-                </p>
+              {c.movies[0] && <WorldArt movie={c.movies[0]} kind="backdrop" className="mood-art" />}
+              <div className="mood-shade" />
+              <Icon size={23} strokeWidth={1.2} className="mood-icon" />
+              <ArrowUpRight size={19} className="mood-arrow" />
+              <div className="mood-copy">
+                <p>{c.label}</p>
+                <span>{c.movies.length} {c.movies.length === 1 ? "film" : "films"} to get lost in</span>
               </div>
             </Link>
           </motion.li>

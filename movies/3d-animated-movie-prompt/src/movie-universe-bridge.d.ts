@@ -2,8 +2,8 @@
 export interface UniverseBridge {
   ready(): void;
   progress(position: number, duration: number): void;
-  ended(): void;
-  onHubMessage(handler: (message: { type: string; position?: number; duration?: number; lang?: string | null }) => void): void;
+  ended(duration?: number): void;
+  onHubMessage(handler: (message: { type: string; position?: number; duration?: number; lang?: string | null }) => void): () => void;
 }
 
 export declare const universe: UniverseBridge;

@@ -77,7 +77,7 @@ export default function Player({ audio, settings, setSettings, startAt, onExit }
         tRef.current += dt; clock += dt;
         universe.progress(tRef.current, MOVIE.total);
         if (tRef.current >= MOVIE.total - 0.03) {
-          universe.ended();
+          universe.ended(MOVIE.total);
           tRef.current = MOVIE.total - 0.03; playingRef.current = false; setPlaying(false); setEnded(true); audio.reset(); saveProgress(0);
         }
       }

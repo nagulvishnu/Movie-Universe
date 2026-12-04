@@ -14,6 +14,7 @@ export default function SearchPalette({ index }: { index: IndexItem[] }) {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const show = () => {
@@ -41,7 +42,34 @@ export default function SearchPalette({ index }: { index: IndexItem[] }) {
   }, []);
 
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 50);
+    if (!open) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Inert siblings along the ancestor chain so the modal is also isolated for assistive technology.
+    const siblings = new Map<HTMLElement, boolean>();
+    let branch: HTMLElement | null = dialogRef.current?.parentElement ?? null;
+    while (branch && branch !== document.body) {
+      for (const sibling of Array.from(branch.parentElement?.children ?? [])) {
+        if (sibling instanceof HTMLElement && sibling !== branch) {
+          siblings.set(sibling, sibling.inert);
+          sibling.inert = true;
+        }
+      }
+      branch = branch.parentElement;
+    }
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
+    const keepFocus = (event: FocusEvent) => {
+      if (event.target instanceof Node && !dialogRef.current?.contains(event.target)) inputRef.current?.focus();
+    };
+    document.addEventListener("focusin", keepFocus);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("focusin", keepFocus);
+      document.body.style.overflow = overflow;
+      for (const [sibling, inert] of siblings) sibling.inert = inert;
+      if (previous?.isConnected) previous.focus();
+    };
   }, [open]);
 
   const results = useMemo(() => searchMovies(index as unknown as Movie[], q).slice(0, 6) as unknown as IndexItem[], [index, q]);
@@ -57,6 +85,15 @@ export default function SearchPalette({ index }: { index: IndexItem[] }) {
       {open && (
         <motion.div className="fixed inset-0 z-[70] flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-md" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
           <motion.div
+            ref={dialogRef}
+            onKeyDown={(e) => {
+              if (e.key !== "Tab") return;
+              const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('input, button:not([tabindex="-1"])') ?? []);
+              const first = controls[0];
+              const last = controls[controls.length - 1];
+              if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+              else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+            }}
             role="dialog"
             aria-modal="true"
             aria-label="Search movies"
@@ -85,7 +122,7 @@ export default function SearchPalette({ index }: { index: IndexItem[] }) {
                 onKeyDown={(e) => {
                   if (e.key === "ArrowDown") {
                     e.preventDefault();
-                    setActive((a) => Math.min(a + 1, results.length - 1));
+                    setActive((a) => Math.max(0, Math.min(a + 1, results.length - 1)));
                   } else if (e.key === "ArrowUp") {
                     e.preventDefault();
                     setActive((a) => Math.max(a - 1, 0));
@@ -93,16 +130,22 @@ export default function SearchPalette({ index }: { index: IndexItem[] }) {
                 }}
                 placeholder="Search titles, genres, tags, descriptions…"
                 aria-label="Search"
+                role="combobox"
+                aria-expanded="true"
+                aria-autocomplete="list"
+                aria-controls="movie-search-results"
+                aria-activedescendant={results[active] ? `movie-search-result-${results[active].id}` : undefined}
                 className="w-full bg-transparent py-3 text-base text-white outline-none placeholder:text-white/40"
               />
               <button type="button" onClick={() => setOpen(false)} aria-label="Close search" className="text-white/50 hover:text-white">
                 <X size={18} />
               </button>
             </form>
-            <ul className="mt-2 max-h-[50vh] overflow-auto">
+            <ul id="movie-search-results" role="listbox" aria-label="Matching movies" className="mt-2 max-h-[50vh] overflow-auto">
               {results.map((m, i) => (
-                <li key={m.id}>
+                <li key={m.id} id={`movie-search-result-${m.id}`} role="option" aria-selected={i === active}>
                   <button
+                    tabIndex={-1}
                     onClick={() => go(`/movie/${m.id}`)}
                     onPointerEnter={() => setActive(i)}
                     className={`flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left transition ${i === active ? "bg-white/10" : ""}`}
@@ -116,7 +159,7 @@ export default function SearchPalette({ index }: { index: IndexItem[] }) {
                   </button>
                 </li>
               ))}
-              {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-white/55">No worlds match “{q}”. Press Enter to search the full catalogue.</li>}
+              {results.length === 0 && <li role="presentation" className="px-3 py-8 text-center text-sm text-white/55">No worlds match “{q}”. Press Enter to search the full catalogue.</li>}
             </ul>
             <div className="flex justify-between border-t border-white/10 px-2 pt-3 text-[11px] text-white/45">
               <span>↑↓ navigate · Enter open · Esc close</span>

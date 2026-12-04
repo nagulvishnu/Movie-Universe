@@ -5,34 +5,16 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Clock, ExternalLink, Layers, Play, TriangleAlert } from "lucide-react";
 import { formatRuntime, slugify, STATUS_LABEL, type Diagnostic, type Movie } from "@/lib/movies";
 import { sfx } from "@/lib/audio";
-import { useHistory } from "@/lib/storage";
+import { displayTitle } from "@/lib/presentation";
+import { useHistory, useReducedMotionPref } from "@/lib/storage";
 import { useWorld } from "@/components/universe/UniverseProvider";
 import WorldArt from "./WorldArt";
 import BookmarkButton from "./BookmarkButton";
 import MiniCard from "./MiniCard";
 
 function AnimatedTitle({ text }: { text: string }) {
-  const words = text.split(" ");
-  let n = 0;
-  return (
-    <h1 className="display text-[clamp(2.2rem,6vw,5rem)] font-extrabold leading-[1.02]" aria-label={text}>
-      {words.map((w, wi) => (
-        <span key={wi} className="mr-[0.3em] inline-block whitespace-nowrap" aria-hidden>
-          {w.split("").map((ch) => (
-            <motion.span
-              key={n}
-              className="metal-text inline-block"
-              initial={{ opacity: 0, y: 36, rotateX: -80, filter: "blur(10px)" }}
-              animate={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" }}
-              transition={{ delay: 0.15 + n++ * 0.035, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {ch}
-            </motion.span>
-          ))}
-        </span>
-      ))}
-    </h1>
-  );
+  const reduced = useReducedMotionPref();
+  return <motion.h1 initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="detail-title">{text}</motion.h1>;
 }
 
 function isVideoFile(src: string) {
@@ -49,26 +31,26 @@ export default function DetailView({ movie, related, diagnostics }: { movie: Mov
   const problems = diagnostics.filter((d) => d.folder === movie.id);
 
   return (
-    <article style={{ ["--b1" as string]: movie.theme.primary, ["--b2" as string]: movie.theme.accent }}>
-      <div className="relative min-h-[88svh] overflow-hidden">
+    <article className="film-detail" style={{ ["--b1" as string]: movie.theme.primary, ["--b2" as string]: movie.theme.accent }}>
+      <div className="detail-hero relative overflow-hidden">
         <div className="absolute inset-0">
           <motion.div initial={{ scale: 1.15, opacity: 0 }} animate={{ scale: 1, opacity: 0.55 }} transition={{ duration: 1.6, ease: "easeOut" }} className="h-full w-full">
             <WorldArt movie={movie} kind="backdrop" className="h-full w-full" priority />
           </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#02030a] via-[#02030a]/60 to-[#02030a]/30" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#02030a] via-[#02030a]/50 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#101113] via-[#101113]/60 to-[#101113]/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#101113] via-[#101113]/50 to-transparent" />
           <div className="absolute inset-0 mix-blend-screen" style={{ background: `radial-gradient(ellipse at 75% 30%, ${movie.theme.primary}40, transparent 60%)` }} />
         </div>
 
-        <div className="relative mx-auto flex max-w-[1500px] flex-col gap-10 px-5 pb-16 pt-32 md:px-12 lg:flex-row lg:items-end lg:gap-16">
+        <div className="page-shell detail-layout relative">
           <motion.div
             initial={{ opacity: 0, y: 40, rotateY: -18 }}
             animate={{ opacity: 1, y: 0, rotateY: 0 }}
             transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
             style={{ perspective: 900 }}
-            className="mx-auto w-[min(70vw,300px)] shrink-0 lg:mx-0"
+            className="detail-poster-wrap"
           >
-            <div className="holo-border aspect-[3/4.35] [border-radius:150px_150px_24px_24px] shadow-[0_40px_120px_-30px_var(--b1)]">
+            <div className="detail-poster">
               <WorldArt movie={movie} kind="poster" className="h-full w-full [border-radius:inherit]" priority />
             </div>
           </motion.div>
@@ -84,7 +66,7 @@ export default function DetailView({ movie, related, diagnostics }: { movie: Mov
                 </Link>
               ))}
             </div>
-            <AnimatedTitle text={movie.title} />
+            <AnimatedTitle text={displayTitle(movie)} />
             {movie.tagline && (
               <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-4 text-lg italic text-[#ffe3a6]/85">
                 {movie.tagline}
@@ -116,7 +98,7 @@ export default function DetailView({ movie, related, diagnostics }: { movie: Mov
                     <Play size={14} fill="currentColor" /> {reliable && !h?.completed ? "Resume Movie" : "Watch Movie"}
                   </Link>
                 ) : (
-                  <span className="btn-primary" aria-disabled="true" role="note">
+                  <span className="btn-primary" role="note">
                     <Play size={14} /> {STATUS_LABEL[movie.status]}
                   </span>
                 )}
@@ -137,7 +119,7 @@ export default function DetailView({ movie, related, diagnostics }: { movie: Mov
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1500px] px-5 pb-32 md:px-12">
+      <div className="page-shell pb-24 pt-10">
         {!playable && (
           <section className="glass mb-16 rounded-3xl p-6 md:p-8" aria-live="polite">
             <div className="flex items-start gap-4">

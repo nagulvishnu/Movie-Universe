@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { formatRuntime, STATUS_LABEL, type Movie } from "@/lib/movies";
+import { displayTitle } from "@/lib/presentation";
 import { sfx } from "@/lib/audio";
 import WorldArt from "./WorldArt";
 import BookmarkButton from "./BookmarkButton";
@@ -12,12 +13,12 @@ export default function MiniCard({ movie, note, progress }: { movie: Movie; note
   const runtime = formatRuntime(movie.runtime);
   const playable = movie.status === "ready";
   return (
-    <div className="glass holo-border group relative flex gap-4 rounded-2xl p-3 transition hover:-translate-y-1 hover:bg-white/5" style={{ ["--b1" as string]: movie.theme.primary, ["--b2" as string]: movie.theme.accent }}>
+    <div className="glass group relative flex gap-4 rounded-xl p-3 transition hover:-translate-y-1 hover:bg-white/5" style={{ ["--b1" as string]: movie.theme.primary, ["--b2" as string]: movie.theme.accent }}>
       <Link href={`/movie/${movie.id}`} onPointerEnter={() => sfx("hover")} onClick={() => sfx("click")} className="absolute inset-0 z-10 rounded-2xl" aria-label={`${movie.title}: view details`} />
       <WorldArt movie={movie} className="h-28 w-20 shrink-0 rounded-xl" />
       <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
         <div>
-          <h3 className="display truncate text-sm font-bold">{movie.title}</h3>
+          <h3 className="display truncate text-sm font-bold">{displayTitle(movie)}</h3>
           <p className="mt-1 truncate text-[11px] uppercase tracking-wider text-white/50">{movie.genre.slice(0, 3).join(" · ")}</p>
           <p className="mt-1.5 text-[11px] text-white/45">
             {[movie.releaseYear, runtime, note, !playable ? STATUS_LABEL[movie.status] : null].filter(Boolean).join(" · ")}

@@ -18,11 +18,13 @@ function post(message) {
 export const universe = {
   ready: () => post({ type: "ready" }),
   progress: (position, duration) => post({ type: "progress", position, duration }),
-  ended: () => post({ type: "ended" }),
+  ended: (duration) => post({ type: "ended", duration }),
   onHubMessage(handler) {
-    window.addEventListener("message", (e) => {
+    const listener = (e) => {
       if (e.origin !== window.location.origin || e.source !== window.parent) return;
       if (e.data && e.data.protocol === "movie-universe/1") handler(e.data);
-    });
+    };
+    window.addEventListener("message", listener);
+    return () => window.removeEventListener("message", listener);
   },
 };

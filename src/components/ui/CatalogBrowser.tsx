@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Dices, RotateCcw, Search, X } from "lucide-react";
 import { buildCollections, matchesGenreSlug, searchMovies, sortMovies, type Movie, type SortKey } from "@/lib/movies";
@@ -26,27 +26,24 @@ export default function CatalogBrowser({ movies }: { movies: Movie[] }) {
   const router = useRouter();
   const sp = useSearchParams();
   const history = useHistory();
-  const [q, setQ] = useState(sp.get("q") ?? "");
-  const [genre, setGenre] = useState(sp.get("genre") ?? "all");
-  const [status, setStatus] = useState<StatusFilter>((sp.get("status") as StatusFilter) || "all");
-  const [sort, setSort] = useState<SortKey>((sp.get("sort") as SortKey) || "featured");
-
-  // Follow external URL changes (e.g. the global search palette or a collection tile).
-  useEffect(() => {
-    setQ(sp.get("q") ?? "");
-    setGenre(sp.get("genre") ?? "all");
-  }, [sp]);
-
-  // Mirror filters into the URL without navigation.
-  useEffect(() => {
-    const p = new URLSearchParams();
-    if (q.trim()) p.set("q", q.trim());
-    if (genre !== "all") p.set("genre", genre);
-    if (status !== "all") p.set("status", status);
-    if (sort !== "featured") p.set("sort", sort);
-    const s = p.toString();
-    window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
-  }, [q, genre, status, sort]);
+  // The URL is the single source of truth, including browser back/forward navigation.
+  const q = sp.get("q") ?? "";
+  const genre = sp.get("genre") || "all";
+  const status: StatusFilter = sp.get("status") === "playable" ? "playable" : sp.get("status") === "unavailable" ? "unavailable" : "all";
+  const sort: SortKey = SORTS.find(([key]) => key === sp.get("sort"))?.[0] ?? "featured";
+  const updateFilters = (patch: Record<string, string>) => {
+    const params = new URLSearchParams(window.location.search);
+    for (const [key, value] of Object.entries(patch)) {
+      if (!value || value === "all" || (key === "sort" && value === "featured")) params.delete(key);
+      else params.set(key, value);
+    }
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  };
+  const setQ = (value: string) => updateFilters({ q: value });
+  const setGenre = (value: string) => updateFilters({ genre: value });
+  const setStatus = (value: StatusFilter) => updateFilters({ status: value });
+  const setSort = (value: SortKey) => updateFilters({ sort: value });
 
   const collections = useMemo(() => buildCollections(movies), [movies]);
   const lastOpened = useMemo(() => Object.fromEntries(Object.entries(history).map(([k, v]) => [k, v.lastOpened])), [history]);
@@ -61,10 +58,7 @@ export default function CatalogBrowser({ movies }: { movies: Movie[] }) {
   }, [movies, q, genre, status, sort, lastOpened]);
 
   const reset = () => {
-    setQ("");
-    setGenre("all");
-    setStatus("all");
-    setSort("featured");
+    updateFilters({ q: "", genre: "all", status: "all", sort: "featured" });
   };
   const dirty = q || genre !== "all" || status !== "all" || sort !== "featured";
 
@@ -76,11 +70,12 @@ export default function CatalogBrowser({ movies }: { movies: Movie[] }) {
   };
 
   return (
-    <div className="mx-auto max-w-[1500px] px-5 pb-32 pt-32 md:px-12">
-      <p className="display text-[11px] tracking-[0.4em] text-[#f5c46b]">Explore</p>
-      <h1 className="display mt-2 text-4xl font-extrabold md:text-5xl">Find your next world</h1>
+    <div className="page-shell catalog-page">
+      <p className="eyebrow">Your next great story</p>
+      <h1 className="catalog-title">A world of possibilities.</h1>
 
-      <div className="glass sticky top-[64px] z-30 mt-8 rounded-3xl p-4 md:p-5">
+      <p className="catalog-description">Follow a feeling, find a film, and see where the story takes you.</p>
+      <div className="glass catalog-filters sticky top-[80px] z-30 mt-8 rounded-xl p-4 md:p-5">
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative min-w-[220px] flex-1">
             <span className="sr-only">Search movies</span>
@@ -150,7 +145,7 @@ export default function CatalogBrowser({ movies }: { movies: Movie[] }) {
           </button>
         </div>
       ) : (
-        <div className="mt-12 grid gap-x-8 gap-y-16 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="film-grid mt-8">
           {results.map((m, i) => (
             <WorldCard key={m.id} movie={m} index={i} />
           ))}

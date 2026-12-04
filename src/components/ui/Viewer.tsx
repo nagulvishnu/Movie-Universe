@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Captions, Info, Loader2, Maximize2, Minimize2, RefreshCw, TriangleAlert, X } from "lucide-react";
 import { formatRuntime, movieEntryUrl, type Movie } from "@/lib/movies";
-import { recordOpen, recordProgress, useReducedMotionPref } from "@/lib/storage";
+import { recordOpen, recordProgress, recordCompleted, historyStore, useReducedMotionPref } from "@/lib/storage";
 
 // The viewing shell. The movie keeps running as its own independent application inside a same-origin iframe.
 // Hub <-> movie communication follows the documented "movie-universe/1" postMessage protocol:
@@ -23,6 +23,7 @@ export default function Viewer({ movie }: { movie: Movie }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const lastSaved = useRef(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<Phase>("checking");
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -59,7 +60,9 @@ export default function Viewer({ movie }: { movie: Movie }) {
       } else setPhase("loading");
       return;
     }
-    fetch(src.split("#")[0].split("?")[0], { method: "HEAD", cache: "no-store" })
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
+    fetch(src.split("#")[0].split("?")[0], { method: "HEAD", cache: "no-store", signal: controller.signal })
       .then((r) => {
         if (cancelled) return;
         if (!r.ok) {
@@ -71,9 +74,12 @@ export default function Viewer({ movie }: { movie: Movie }) {
         if (cancelled) return;
         setError("The movie could not be reached. Check your connection and try again.");
         setPhase("error");
-      });
+      })
+      .finally(() => window.clearTimeout(timeout));
     return () => {
       cancelled = true;
+      window.clearTimeout(timeout);
+      controller.abort();
     };
   }, [src, attempt, isVideo, movie.video?.format]);
 
@@ -111,8 +117,7 @@ export default function Viewer({ movie }: { movie: Movie }) {
           recordProgress(movie.id, d.position, d.duration);
         }
       } else if (movie.progress && d.type === "ended") {
-        const dur = typeof d.duration === "number" ? d.duration : 1;
-        recordProgress(movie.id, dur, dur, true);
+        recordCompleted(movie.id, d.duration);
       }
     };
     window.addEventListener("message", onMessage);
@@ -143,6 +148,8 @@ export default function Viewer({ movie }: { movie: Movie }) {
     setSubs(lang);
     setSubsOpen(false);
     post({ type: "subtitles", lang: lang === "off" ? null : lang });
+    const tracks = videoRef.current?.textTracks;
+    if (tracks) for (const track of Array.from(tracks)) track.mode = track.language === lang ? "showing" : "disabled";
   };
 
   const runtime = formatRuntime(movie.runtime);
@@ -198,8 +205,8 @@ export default function Viewer({ movie }: { movie: Movie }) {
             src={src}
             title={`${movie.title} — movie`}
             className="absolute inset-0 h-full w-full border-0 bg-black"
-            sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-modals allow-downloads"
-            allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; xr-spatial-tracking; clipboard-write"
+            sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-downloads"
+            allow="fullscreen; autoplay"
             referrerPolicy="same-origin"
             onLoad={() => setPhase((p) => (p === "loading" ? "ready" : p))}
           />
@@ -207,17 +214,26 @@ export default function Viewer({ movie }: { movie: Movie }) {
         {showFrame && isVideo && movie.video && (
           <video
             key={attempt}
+            ref={videoRef}
             className="absolute inset-0 h-full w-full bg-black"
             src={movie.video.src}
             controls
             playsInline
             autoPlay
             onCanPlay={() => setPhase("ready")}
+            onLoadedMetadata={(e) => {
+              const v = e.currentTarget;
+              const saved = historyStore.get()[movie.id];
+              if (movie.progress && !saved?.completed && saved?.position && Number.isFinite(v.duration)) {
+                v.currentTime = Math.min(saved.position, Math.max(0, v.duration - 0.1));
+              }
+            }}
             onError={() => {
               setError("The video file could not be loaded.");
               setPhase("error");
             }}
             onTimeUpdate={(e) => {
+              if (!movie.progress) return;
               const v = e.currentTarget;
               const now = Date.now();
               if (now - lastSaved.current > 2000) {
@@ -225,7 +241,7 @@ export default function Viewer({ movie }: { movie: Movie }) {
                 recordProgress(movie.id, v.currentTime, v.duration);
               }
             }}
-            onEnded={(e) => recordProgress(movie.id, e.currentTarget.duration, e.currentTarget.duration, true)}
+            onEnded={(e) => { if (movie.progress) recordCompleted(movie.id, e.currentTarget.duration); }}
           >
             {movie.subtitles
               .filter((s) => s.src)

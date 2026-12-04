@@ -12,3 +12,7 @@ next-env.d.ts
 movies/*/node_modules
 movies/*/dist
 movies/*/.next
+
+# Browser-test artifacts
+/test-results/
+/playwright-report/

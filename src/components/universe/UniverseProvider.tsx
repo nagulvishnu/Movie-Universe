@@ -66,6 +66,7 @@ function CssUniverse({ theme }: { theme: MovieTheme }) {
 }
 
 function Background({ world }: { world: World }) {
+  const pathname = usePathname();
   const prefs = usePrefs();
   const reduced = useReducedMotionPref();
   const [webgl, setWebgl] = useState<boolean | null>(null);
@@ -78,11 +79,19 @@ function Background({ world }: { world: World }) {
   }, [reduced]);
 
   useEffect(() => {
-    rig.mobile = window.matchMedia("(max-width: 820px), (pointer: coarse)").matches;
-    rig.quality = prefs.quality === "low" ? "low" : "high";
-    setDprCap(rig.mobile || prefs.quality === "low" ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
-    const t = window.setTimeout(() => setWebgl(detectWebGL()), 30);
-    return () => window.clearTimeout(t);
+    const media = window.matchMedia("(max-width: 820px), (pointer: coarse)");
+    const update = () => {
+      rig.mobile = media.matches;
+      rig.quality = prefs.quality === "low" ? "low" : "high";
+      setDprCap(rig.mobile || prefs.quality === "low" ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+      setWebgl(detectWebGL());
+    };
+    const t = window.setTimeout(update, 0);
+    window.addEventListener("resize", update);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("resize", update);
+    };
   }, [prefs.quality]);
 
   useEffect(() => {
@@ -117,8 +126,11 @@ function Background({ world }: { world: World }) {
 
   const fallback = <CssUniverse theme={world.theme} />;
 
+  // Do not run a second WebGL scene behind a full-screen movie.
+  if (pathname.startsWith("/watch/")) return null;
+
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden bg-[#02030a]" aria-hidden>
+    <div className="universe-background fixed inset-0 z-0 overflow-hidden bg-[#02030a]" aria-hidden>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,rgba(61,70,200,0.28),transparent_60%),radial-gradient(ellipse_at_20%_80%,rgba(120,40,160,0.2),transparent_55%)]" />
       {webgl === false ? (
         fallback
