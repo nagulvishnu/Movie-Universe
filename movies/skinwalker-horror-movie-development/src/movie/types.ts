@@ -169,5 +169,6 @@ export const PI = Math.PI;
 export const face = (fx: number, fz: number, tx: number, tz: number) => Math.atan2(tx - fx, tz - fz);
 
 export const wordCount = (s: string) => s.trim().split(/\s+/).length;
-export const lineDur = (l: Line) => l.dur ?? Math.max(1.6, 0.7 + wordCount(l.text) * 0.42);
-export const talkTime = (l: Line) => Math.min(lineDur(l), 0.45 + (wordCount(l.text) * 0.36) / (l.rate ?? 1));
+const speechDur = (l: Line) => 0.55 + (wordCount(l.text) * 0.42) / (l.rate ?? 1);
+export const lineDur = (l: Line) => l.dur ?? Math.max(1.6, speechDur(l));
+export const talkTime = (l: Line) => Math.min(lineDur(l), Math.max(0.8, speechDur(l) - 0.15));

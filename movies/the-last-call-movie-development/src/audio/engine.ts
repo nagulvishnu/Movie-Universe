@@ -324,7 +324,10 @@ class AudioEngine {
       }
     };
     sched();
-    const timer = window.setInterval(sched, 250);
+    const timer = window.setInterval(() => {
+      if (ctx.state !== "running") return;
+      sched();
+    }, 250);
     void i;
     this.ring = {
       stop: (fade = 0.05) => {

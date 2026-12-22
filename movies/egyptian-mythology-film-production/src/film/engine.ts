@@ -106,7 +106,7 @@ class FilmEngine {
     const li = lineIndexAt(t); if (li >= 0) this.t = TLINES[li].start;
     this.lineIdx = -2; this.seekFade = performance.now();
     this.applyScene(sceneIndexAt(this.t), false);
-    clock.animT += 0; this.save(); this.emit();
+    this.save(); this.emit();
   }
   seekChapter(i: number) { this.seek(chapterStarts[i] ?? 0); if (!this.playing) void this.play(); }
 
@@ -130,7 +130,7 @@ class FilmEngine {
 
   private frame = (now: number) => {
     requestAnimationFrame(this.frame);
-    const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    const dt = Math.min(0.25, (now - this.last) / 1000); this.last = now;
     if (this.playing && !this.buffering) {
       universe.progress(this.t, TOTAL_DURATION);
       clock.animT += dt;

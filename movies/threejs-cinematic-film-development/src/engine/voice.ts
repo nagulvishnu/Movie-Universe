@@ -6,17 +6,18 @@ import { audio } from './audio';
 
 interface Profile { pitch: number; rate: number; gender: 'm' | 'f'; slot: number; vol: number }
 const PROFILES: Record<SpeakerId, Profile> = {
-  arin: { pitch: 0.72, rate: 0.9, gender: 'm', slot: 0, vol: 1 },
-  mira: { pitch: 1.08, rate: 0.96, gender: 'f', slot: 0, vol: 1 },
-  narrator: { pitch: 0.62, rate: 0.82, gender: 'm', slot: 1, vol: 0.95 },
-  scientist: { pitch: 0.95, rate: 1.0, gender: 'm', slot: 2, vol: 0.9 },
-  radio: { pitch: 1.2, rate: 0.9, gender: 'm', slot: 3, vol: 0.85 },
-  mystery: { pitch: 0.1, rate: 0.62, gender: 'm', slot: 1, vol: 0.7 },
-  video: { pitch: 1.25, rate: 1.0, gender: 'f', slot: 1, vol: 0.8 },
+  arin: { pitch: 0.88, rate: 0.94, gender: 'm', slot: 0, vol: 1 },
+  mira: { pitch: 1.04, rate: 0.98, gender: 'f', slot: 0, vol: 1 },
+  narrator: { pitch: 0.82, rate: 0.88, gender: 'm', slot: 1, vol: 0.95 },
+  scientist: { pitch: 0.96, rate: 1.0, gender: 'm', slot: 2, vol: 0.92 },
+  radio: { pitch: 1.08, rate: 0.94, gender: 'm', slot: 3, vol: 0.88 },
+  mystery: { pitch: 0.55, rate: 0.72, gender: 'm', slot: 1, vol: 0.78 },
+  video: { pitch: 1.12, rate: 1.0, gender: 'f', slot: 1, vol: 0.85 },
 };
 
 const MALE = /male|david|mark|daniel|james|george|alex|fred|guy|ryan|thomas|oliver|arthur|richard|rishi|christopher|eric|brian|liam|william/i;
 const FEMALE = /female|zira|samantha|hazel|susan|karen|victoria|moira|aria|jenny|libby|sonia|catherine|fiona|tessa|emma|natasha|heera|linda|allison/i;
+const NATURAL_VOICE = /natural|neural|online|enhanced|premium|google/i;
 
 export { estimateDur } from '../story/helpers';
 import { estimateDur } from '../story/helpers';
@@ -48,7 +49,9 @@ class VoiceEngine {
   private pick(p: Profile) {
     const v = this.voices; if (!v.length) return undefined;
     const ms = v.filter((x) => MALE.test(x.name) && !FEMALE.test(x.name)), fs = v.filter((x) => FEMALE.test(x.name));
-    const pool = p.gender === 'm' ? (ms.length ? ms : v) : (fs.length ? fs : v);
+    const pool = (p.gender === 'm' ? (ms.length ? ms : v) : (fs.length ? fs : v))
+      .slice()
+      .sort((a, b) => Number(NATURAL_VOICE.test(b.name)) - Number(NATURAL_VOICE.test(a.name)));
     return pool[p.slot % pool.length];
   }
 

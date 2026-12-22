@@ -15,24 +15,25 @@ interface Profile {
 }
 
 export const PROFILES: Record<SpeakerId, Profile> = {
-  narrator: { gender: "m", pick: 0, pitch: 0.55, rate: 0.82, vol: 1 },
-  daniel: { gender: "m", pick: 1, pitch: 0.88, rate: 0.93, vol: 1 },
-  sarah: { gender: "f", pick: 0, pitch: 0.92, rate: 1.0, vol: 1 },
-  emily: { gender: "f", pick: 1, pitch: 1.22, rate: 0.95, vol: 0.95 },
-  victor: { gender: "m", pick: 2, pitch: 0.5, rate: 0.76, vol: 0.95 },
-  olivia: { gender: "f", pick: 2, pitch: 1.08, rate: 1.0, vol: 1 },
-  caller: { gender: "m", pick: 3, pitch: 1.05, rate: 0.82, vol: 0.55 },
-  youngman: { gender: "m", pick: 4, pitch: 1.3, rate: 1.0, vol: 0.9 },
-  father: { gender: "m", pick: 0, pitch: 0.4, rate: 0.82, vol: 0.9 },
-  mother: { gender: "f", pick: 3, pitch: 0.75, rate: 0.9, vol: 0.9 },
-  girl: { gender: "f", pick: 1, pitch: 1.9, rate: 0.95, vol: 0.7 },
-  researcher: { gender: "m", pick: 5, pitch: 0.95, rate: 1.0, vol: 1 },
-  self: { gender: "m", pick: 1, pitch: 0.7, rate: 0.85, vol: 0.9 },
-  boy: { gender: "m", pick: 4, pitch: 1.8, rate: 1.0, vol: 0.75 },
+  narrator: { gender: "m", pick: 0, pitch: 0.84, rate: 0.88, vol: 1 },
+  daniel: { gender: "m", pick: 1, pitch: 0.92, rate: 0.95, vol: 1 },
+  sarah: { gender: "f", pick: 0, pitch: 0.98, rate: 1.0, vol: 1 },
+  emily: { gender: "f", pick: 1, pitch: 1.12, rate: 0.97, vol: 0.95 },
+  victor: { gender: "m", pick: 2, pitch: 0.78, rate: 0.84, vol: 0.95 },
+  olivia: { gender: "f", pick: 2, pitch: 1.06, rate: 1.0, vol: 1 },
+  caller: { gender: "m", pick: 3, pitch: 1.02, rate: 0.88, vol: 0.7 },
+  youngman: { gender: "m", pick: 4, pitch: 1.12, rate: 1.0, vol: 0.92 },
+  father: { gender: "m", pick: 0, pitch: 0.72, rate: 0.86, vol: 0.92 },
+  mother: { gender: "f", pick: 3, pitch: 0.88, rate: 0.92, vol: 0.92 },
+  girl: { gender: "f", pick: 1, pitch: 1.32, rate: 0.98, vol: 0.82 },
+  researcher: { gender: "m", pick: 5, pitch: 0.96, rate: 1.0, vol: 1 },
+  self: { gender: "m", pick: 1, pitch: 0.86, rate: 0.9, vol: 0.92 },
+  boy: { gender: "m", pick: 4, pitch: 1.28, rate: 1.02, vol: 0.84 },
 };
 
 const FEMALE = /zira|samantha|susan|hazel|aria|jenny|female|victoria|karen|moira|tessa|fiona|libby|sonia|catherine|linda|heather|allison|ava|emma|natasha|clara|joanna|salli|kimberly|ivy|kendra/i;
 const MALE = /david|mark|daniel|alex|guy|george|male|fred|ryan|thomas|james|oliver|rishi|ronan|brian|eric|christopher|matthew|joey|justin|arthur|ralph|liam/i;
+const NATURAL_VOICE = /natural|neural|online|enhanced|premium|google/i;
 
 let voices: SpeechSynthesisVoice[] = [];
 const supported = typeof window !== "undefined" && "speechSynthesis" in window;
@@ -55,7 +56,9 @@ function pickVoice(p: Profile): SpeechSynthesisVoice | undefined {
   const f = voices.filter((v) => FEMALE.test(v.name));
   const m = voices.filter((v) => MALE.test(v.name) && !FEMALE.test(v.name));
   const group = p.gender === "f" ? f : m;
-  const pool = group.length ? group : voices;
+  const pool = (group.length ? group : voices)
+    .slice()
+    .sort((a, b) => Number(NATURAL_VOICE.test(b.name)) - Number(NATURAL_VOICE.test(a.name)));
   return pool[p.pick % Math.max(1, pool.length)];
 }
 

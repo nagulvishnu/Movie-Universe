@@ -64,14 +64,17 @@ export default function Player({ audio, settings, setSettings, startAt, onExit }
     engineRef.current = engine; engine.seek();
     universe.ready();
     audio.init(); audio.resume();
-    const ro = new ResizeObserver(() => {
+    const resize = () => {
       const w = wrap.clientWidth, h = wrap.clientHeight; engine.resize(w, h); setBar(Math.max(0, (h - w / 2.39) / 2));
-    });
-    ro.observe(wrap);
+    };
+    resize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+    ro?.observe(wrap);
+    if (!ro) window.addEventListener('resize', resize);
     let raf = 0, last = performance.now(), clock = 0, lastUi = 0, lastSave = 0, lastSub = '', lastCards = '', lastScene = '', lastFlash = false;
     const loop = (ms: number) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min(0.1, Math.max(0, (ms - last) / 1000)); last = ms;
+      const dt = Math.min(0.25, Math.max(0, (ms - last) / 1000)); last = ms;
       const playingNow = playingRef.current;
       if (playingNow) {
         tRef.current += dt; clock += dt;
@@ -105,7 +108,7 @@ export default function Player({ audio, settings, setSettings, startAt, onExit }
     const onVis = () => { if (document.hidden && playingRef.current) { playingRef.current = false; setPlaying(false); audio.suspend(); } };
     document.addEventListener('visibilitychange', onVis);
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', onVis);
+      cancelAnimationFrame(raf); ro?.disconnect(); window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVis);
       saveProgress(tRef.current >= MOVIE.total - 1 ? 0 : tRef.current);
       engine.dispose(); audio.reset(); audio.resume();
     };
@@ -186,7 +189,7 @@ export default function Player({ audio, settings, setSettings, startAt, onExit }
 
       <div className="controls" style={{ bottom: `calc(var(--bar) + 10px)` }}>
         <div className="scrub" onPointerDown={(e) => { draggingRef.current = true; e.currentTarget.setPointerCapture(e.pointerId); scrub(e); }}
-          onPointerMove={(e) => { if (draggingRef.current) scrub(e); }} onPointerUp={() => { draggingRef.current = false; }}>
+          onPointerMove={(e) => { if (draggingRef.current) scrub(e); }} onPointerUp={() => { draggingRef.current = false; }} onPointerCancel={() => { draggingRef.current = false; }}>
           <div className="scrub-track"><div ref={progRef} className="scrub-fill" /></div>
         </div>
         <div className="ctl-row">

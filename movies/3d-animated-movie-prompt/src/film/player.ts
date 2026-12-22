@@ -67,7 +67,7 @@ class Player {
     if (this.raf) return;
     this.last = performance.now();
     const loop = (ts: number) => {
-      const dt = Math.min(0.1, (ts - this.last) / 1000);
+      const dt = Math.min(0.25, (ts - this.last) / 1000);
       this.last = ts;
       this.tick(dt);
       this.raf = requestAnimationFrame(loop);

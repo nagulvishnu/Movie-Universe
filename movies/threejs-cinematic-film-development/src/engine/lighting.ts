@@ -23,12 +23,12 @@ export const PRESETS: Record<string, Preset> = {
   overcast: P({ skyTop: 0x6c7780, skyHorizon: 0xa3acb0, skyBottom: 0x5f635f, fog: 0x9aa3a6, fogD: 0.011, sun: 0xdde4ea, sunI: 0.9, hemiI: 1.0, cloud: 0.95, cloudDark: 0.4, sunDisc: 0 }),
   dusk: P({ skyTop: 0x2f3f6e, skyHorizon: 0xff9a5a, skyBottom: 0x3a2a30, fog: 0xd08a62, fogD: 0.0065, sun: 0xff8a3d, sunI: 2.8, sunDir: [-0.8, 0.16, 0.45], hemiSky: 0xffb084, hemiGnd: 0x3c3040, hemiI: 0.75, cloud: 0.5 }),
   sunrise: P({ skyTop: 0x35527a, skyHorizon: 0xffb27a, skyBottom: 0x6a5a5a, fog: 0xe3b894, fogD: 0.0045, sun: 0xffa860, sunI: 2.4, sunDir: [0.85, 0.1, 0.25], hemiSky: 0xffc9a0, hemiGnd: 0x4b4a50, hemiI: 0.8, cloud: 0.5, exposure: 1.05 }),
-  night: P({ fill: 1.1, skyTop: 0x050914, skyHorizon: 0x16213a, skyBottom: 0x07090f, fog: 0x0b1220, fogD: 0.011, sun: 0x8aa6dc, sunI: 0.75, sunDir: [-0.3, 0.6, -0.4], hemiSky: 0x2b3b66, hemiGnd: 0x0e1118, hemiI: 0.6, stars: 1, cloud: 0.15, exposure: 1.15, sunDisc: 0.6 }),
+  night: P({ fill: 1.5, skyTop: 0x081020, skyHorizon: 0x1e2e4f, skyBottom: 0x0b0f18, fog: 0x101a2d, fogD: 0.01, sun: 0x99b8ee, sunI: 0.95, sunDir: [-0.3, 0.6, -0.4], hemiSky: 0x3b5284, hemiGnd: 0x141822, hemiI: 0.8, stars: 1, cloud: 0.15, exposure: 1.28, sunDisc: 0.6 }),
   storm: P({ fill: 2.6, skyTop: 0x161c24, skyHorizon: 0x56626a, skyBottom: 0x2c3236, fog: 0x4a555c, fogD: 0.017, sun: 0x9fb0c0, sunI: 0.6, hemiSky: 0x8a9aa6, hemiGnd: 0x3a4044, hemiI: 1.2, exposure: 1.3, cloud: 1, cloudDark: 0.85, sunDisc: 0 }),
-  interiorDark: P({ fill: 2.6, skyTop: 0x050607, skyHorizon: 0x050607, skyBottom: 0x050607, fog: 0x07090a, fogD: 0.03, sunI: 0, hemiSky: 0x4a5560, hemiGnd: 0x1a1c20, hemiI: 0.55, exposure: 1.25, cloud: 0, sunDisc: 0 }),
-  interiorDim: P({ fill: 3.2, skyTop: 0x0a0c0e, skyHorizon: 0x0a0c0e, skyBottom: 0x0a0c0e, fog: 0x0e1012, fogD: 0.018, sunI: 0, hemiSky: 0x60666c, hemiGnd: 0x2a2c2e, hemiI: 0.55, exposure: 1.15, cloud: 0, sunDisc: 0 }),
+  interiorDark: P({ fill: 3.1, skyTop: 0x090b0f, skyHorizon: 0x0e1218, skyBottom: 0x07090d, fog: 0x0c1015, fogD: 0.026, sunI: 0.15, hemiSky: 0x5a6878, hemiGnd: 0x22262e, hemiI: 0.82, exposure: 1.4, cloud: 0, sunDisc: 0 }),
+  interiorDim: P({ fill: 3.5, skyTop: 0x0e1115, skyHorizon: 0x14181e, skyBottom: 0x0a0c0e, fog: 0x12151a, fogD: 0.016, sunI: 0.15, hemiSky: 0x6c747e, hemiGnd: 0x32363a, hemiI: 0.78, exposure: 1.28, cloud: 0, sunDisc: 0 }),
   interiorDay: P({ fill: 1.2, skyTop: 0x4d8fe0, skyHorizon: 0xbfd9f0, fog: 0x3a3d3c, fogD: 0.012, sun: 0xffe7b8, sunI: 2.2, sunDir: [0.4, 0.8, -0.2], hemiSky: 0x8a9aa0, hemiGnd: 0x3a3a36, hemiI: 0.55, exposure: 1.05 }),
-  facility: P({ fill: 3.2, skyTop: 0x030706, skyHorizon: 0x030706, skyBottom: 0x030706, fog: 0x06100f, fogD: 0.03, sunI: 0, hemiSky: 0x5a9a8a, hemiGnd: 0x1a2a26, hemiI: 1.1, exposure: 1.3, cloud: 0, sunDisc: 0 }),
+  facility: P({ fill: 3.6, skyTop: 0x060f0d, skyHorizon: 0x0b1a16, skyBottom: 0x050c0a, fog: 0x0a1815, fogD: 0.025, sunI: 0.18, hemiSky: 0x6ab4a2, hemiGnd: 0x203530, hemiI: 1.35, exposure: 1.42, cloud: 0, sunDisc: 0 }),
   black: P({ skyTop: 0x000000, skyHorizon: 0x000000, skyBottom: 0x000000, fog: 0x000000, fogD: 0.02, sunI: 0, hemiI: 0.04, cloud: 0, sunDisc: 0 }),
 };
 

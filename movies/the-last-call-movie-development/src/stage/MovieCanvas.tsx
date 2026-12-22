@@ -56,7 +56,7 @@ function Timekeeper() {
       ctl.ended = false;
     }
     if (ctl.playing && !ctl.ended) {
-      ctl.t = Math.min(ctl.t + Math.min(dt, 0.1), movie.duration);
+      ctl.t = Math.min(ctl.t + Math.min(dt, 0.25), movie.duration);
       if (ctl.t >= movie.duration - 0.001) {
         ctl.ended = true;
         ctl.playing = false;

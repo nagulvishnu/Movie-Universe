@@ -67,7 +67,7 @@ export class Character {
     this.scaleK = spec.height / 1.75;
     this.build();
     this.root.scale.setScalar(this.scaleK);
-    this.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+    this.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   }
 
   private m(color: number, rough = 0.85, metal = 0) {

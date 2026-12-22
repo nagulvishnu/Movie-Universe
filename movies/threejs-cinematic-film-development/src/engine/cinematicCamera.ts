@@ -98,7 +98,7 @@ export class CinematicCamera {
     this.camera.position.copy(P);
     this.camera.up.copy(this.up);
     this.camera.lookAt(Lk);
-    if (s.roll) this.camera.rotateZ(s.roll * lerp(1, 1, u));
+    if (s.roll) this.camera.rotateZ(s.roll * lerp(0, 1, Math.min(1, u * 1.4)));
     if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     return idx;
   }

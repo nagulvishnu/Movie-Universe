@@ -73,7 +73,7 @@ export class Director {
 
   private tick = (now: number) => {
     if (this.disposed) return;
-    const dt = Math.min(0.05, Math.max(0, (now - (this.last || now)) / 1000)); this.last = now;
+    const dt = Math.min(0.25, Math.max(0, (now - (this.last || now)) / 1000)); this.last = now;
     if (this.loaded) {
       if (this.playing) { this.animTime += dt; this.advance(dt); }
       this.render(dt);

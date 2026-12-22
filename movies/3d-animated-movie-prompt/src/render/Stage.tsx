@@ -72,6 +72,7 @@ function Scene({ tb, tbRef, getTime, dofRef }: { tb: TimedBeat; tbRef: { current
   const shakeV = useRef(new THREE.Vector3());
   const fill = useRef<THREE.DirectionalLight>(null!);
   const fillT = useRef<THREE.Object3D>(null!);
+  const fillOffset = useRef(new THREE.Vector3(0.6, 0.5, 0));
   useEffect(() => { fill.current.target = fillT.current; }, []);
   useFrame(() => {
     const cur = tbRef.current;
@@ -84,7 +85,7 @@ function Scene({ tb, tbRef, getTime, dofRef }: { tb: TimedBeat; tbRef: { current
     const cam = camera as THREE.PerspectiveCamera;
     cam.lookAt(out.camTarget.x + shakeV.current.y * 0.4, out.camTarget.y + shakeV.current.x * 0.4, out.camTarget.z);
     if (Math.abs(cam.fov - out.fov) > 0.01) { cam.fov = out.fov; cam.updateProjectionMatrix(); }
-    fill.current.position.copy(out.camPos).add(new THREE.Vector3(0.6, 0.5, 0));
+    fill.current.position.copy(out.camPos).add(fillOffset.current);
     fillT.current.position.copy(out.camTarget);
     const d = dofRef.current;
     if (d) {

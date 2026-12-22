@@ -225,6 +225,7 @@ export function startMusic(b: Bus, id: MusicId): MusicHandle {
   let next = ctx.currentTime + 0.1;
   let i = 0;
   const timer = window.setInterval(() => {
+    if (ctx.state !== "running") return;
     while (next < ctx.currentTime + 0.5) {
       gen.step(i++, next, m);
       next += stepDur;

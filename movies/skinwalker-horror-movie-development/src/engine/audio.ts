@@ -251,14 +251,14 @@ export class AudioEngine {
   private route(vol: number, pan = 0, lp?: number, bus: GainNode = this.sfxBus) {
     const c = this.ctx!; const g = c.createGain(); g.gain.value = vol; let last: AudioNode = g;
     if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; last.connect(f); last = f; }
-    if (pan) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); last.connect(p); last = p; }
+    if (pan && typeof c.createStereoPanner === 'function') { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); last.connect(p); last = p; }
     last.connect(bus); return g;
   }
   private burst(t: number, o: { dur: number; type?: BiquadFilterType; f?: number; f2?: number; q?: number; gain?: number; a?: number; brown?: boolean }, dest: AudioNode, pan = 0) {
     const c = this.ctx!; const s = c.createBufferSource(); s.buffer = o.brown ? this.brown : this.white; s.loop = true;
     const f = c.createBiquadFilter(); f.type = o.type ?? 'bandpass'; f.frequency.setValueAtTime(o.f ?? 1000, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur); f.Q.value = o.q ?? 1;
     const g = c.createGain(); const a = o.a ?? 0.004; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, o.gain ?? 0.5), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
-    s.connect(f); f.connect(g); let last: AudioNode = g; if (pan) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); last = p; } last.connect(dest);
+    s.connect(f); f.connect(g); let last: AudioNode = g; if (pan && typeof c.createStereoPanner === 'function') { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); last = p; } last.connect(dest);
     s.start(t, Math.random() * 2); s.stop(t + o.dur + 0.05);
   }
   private tone(t: number, o: { f: number; f2?: number; dur: number; gain: number; type?: OscillatorType; a?: number; lp?: number }, dest: AudioNode, pan = 0) {
@@ -266,7 +266,7 @@ export class AudioEngine {
     os.frequency.setValueAtTime(o.f, t); if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t + o.dur);
     const a = o.a ?? 0.01; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, o.gain), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
     let last: AudioNode = os; if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; os.connect(f); last = f; }
-    last.connect(g); let out: AudioNode = g; if (pan) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; } out.connect(dest);
+    last.connect(g); let out: AudioNode = g; if (pan && typeof c.createStereoPanner === 'function') { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; } out.connect(dest);
     os.start(t); os.stop(t + o.dur + 0.05);
   }
   /** voice-like formant burst (used for laughter / scream layers) */
